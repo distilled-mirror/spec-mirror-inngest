@@ -24,6 +24,8 @@
     "v1/webhooks/ListWebhooks",
     "v1/webhooks/UpdateWebhook",
     "v2/account/FetchAccount",
+    "v2/account/GetAccountUsage",
+    "v2/apps/DeleteApp",
     "v2/apps/GetApp",
     "v2/apps/GetAppSync",
     "v2/apps/GetApps",
@@ -45,10 +47,13 @@
     "v2/events/GetEvent",
     "v2/events/ListEvents",
     "v2/events/SendEvent",
+    "v2/execution/GetObjectInbox",
+    "v2/execution/GetObjectState",
     "v2/experiments/GetExperiment",
     "v2/experiments/ListExperiments",
     "v2/experiments/ListExperiments2",
     "v2/feedback/SubmitFeedback",
+    "v2/functions/ArchiveFunction",
     "v2/functions/GetFunction",
     "v2/functions/GetFunctions",
     "v2/functions/InvokeFunction",
@@ -56,6 +61,7 @@
     "v2/functions/PauseFunctions",
     "v2/functions/ResumeFunction",
     "v2/functions/ResumeFunctions",
+    "v2/functions/UnarchiveFunction",
     "v2/insights/ListInsightsEventSchemas",
     "v2/insights/ListInsightsTables",
     "v2/insights/QueryInsights",
@@ -99,7 +105,10 @@
     "v2/sessions/ListSessionRuns",
     "v2/sessions/ListSessions",
     "v2/webhooks/CreateWebhook",
-    "v2/webhooks/ListWebhooks"
+    "v2/webhooks/CreateWebhook2",
+    "v2/webhooks/ListWebhooks",
+    "v2/webhooks/ListWebhooks2",
+    "v2/webhooks/UpdateWebhook"
   ],
   "failed": []
 }
