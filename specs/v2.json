@@ -6425,7 +6425,7 @@
     },
     "/webhooks/{id}": {
       "post": {
-        "description": "Updates a webhook's name or transform. Omitted fields are left unchanged.",
+        "description": "Updates a webhook's name, transform, or response. Omitted fields are left unchanged.",
         "operationId": "V2_UpdateWebhook",
         "parameters": [
           {
@@ -6497,7 +6497,7 @@
                       "errors": [
                         {
                           "code": "missing_field",
-                          "message": "Name or transform is required"
+                          "message": "Name, transform, or response is required"
                         }
                       ]
                     }
@@ -6934,6 +6934,11 @@
           "name": {
             "description": "New name for the webhook (max 128 characters)",
             "example": "Payment Processing Webhook",
+            "type": "string"
+          },
+          "response": {
+            "description": "New inline JS response function for GET and POST requests. Pass an empty string to remove the custom response.",
+            "example": "function respond(body, headers, queryParams, method) { if (method === 'GET') { if (queryParams['hub.mode']?.[0] === 'subscribe' && queryParams['hub.verify_token']?.[0] === 'YOUR_VERIFY_TOKEN') { return { status: 200, headers: { 'Content-Type': 'text/plain' }, body: queryParams['hub.challenge']?.[0] ?? '' }; } return { status: 403, body: 'Forbidden' }; } return { status: 200, headers: { 'Content-Type': 'text/plain' }, body: 'OK' }; }",
             "type": "string"
           },
           "transform": {
@@ -7567,8 +7572,8 @@
             "type": "string"
           },
           "response": {
-            "description": "Optional inline JS function which is called to respond to GET requests",
-            "example": "function respond(body, headers) { return { status: 200, headers: {}, body: JSON.parse(body)?.challenge } };",
+            "description": "Optional inline JS function which is called to respond to GET and POST requests",
+            "example": "function respond(body, headers, queryParams, method) { if (method === 'GET') { if (queryParams['hub.mode']?.[0] === 'subscribe' && queryParams['hub.verify_token']?.[0] === 'YOUR_VERIFY_TOKEN') { return { status: 200, headers: { 'Content-Type': 'text/plain' }, body: queryParams['hub.challenge']?.[0] ?? '' }; } return { status: 403, body: 'Forbidden' }; } return { status: 200, headers: { 'Content-Type': 'text/plain' }, body: 'OK' }; }",
             "type": "string"
           },
           "transform": {

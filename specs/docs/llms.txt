@@ -98,7 +98,7 @@ This endpoint is rate limited and cached for 5 seconds.
   - [Create webhook](/v2/webhooks/CreateWebhook2): Creates a new webhook for receiving events. Prefer POST /v2/webhooks. The POST /v2/env/webhooks alias is deprecated but remains supported for backward compatibility.
   - [List webhooks](/v2/webhooks/ListWebhooks): Lists all webhooks in the specified environment. Prefer GET /v2/webhooks. The GET /v2/env/webhooks alias is deprecated but remains supported for backward compatibility.
   - [Create webhook](/v2/webhooks/CreateWebhook): Creates a new webhook for receiving events. Prefer POST /v2/webhooks. The POST /v2/env/webhooks alias is deprecated but remains supported for backward compatibility.
-  - [Update webhook](/v2/webhooks/UpdateWebhook): Updates a webhook's name or transform. Omitted fields are left unchanged.
+  - [Update webhook](/v2/webhooks/UpdateWebhook): Updates a webhook's name, transform, or response. Omitted fields are left unchanged.
 
   - **Environments**
   - [List environments](/v2/environments/FetchAccountEnvs): List of all custom environments.
