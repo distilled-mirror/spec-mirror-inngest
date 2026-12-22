@@ -65,7 +65,6 @@
     "v2/insights/ListInsightsEventSchemas",
     "v2/insights/ListInsightsTables",
     "v2/insights/QueryInsights",
-    "v2/insights/QueryInsightsPrompt",
     "v2/keys/FetchAccountEventKeys",
     "v2/keys/FetchAccountSigningKeys",
     "v2/partner-api/CreatePartnerAccount",

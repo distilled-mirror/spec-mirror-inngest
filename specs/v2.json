@@ -3853,95 +3853,6 @@
         "x-beta": true
       }
     },
-    "/insights/query/prompt": {
-      "post": {
-        "description": "Translates a natural language prompt into an Insights SQL query.",
-        "operationId": "V2_QueryInsightsPrompt",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/v2QueryInsightsPromptRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-originalParamName": "body"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2QueryInsightsPromptResponse"
-                }
-              }
-            },
-            "description": "Query generated successfully"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2ErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - invalid input data"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2ErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - authentication required"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - insufficient permissions"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2ErrorResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Entity - prompt could not be translated into a valid query"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/v2ErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Generate insights query from prompt",
-        "tags": [
-          "Insights"
-        ],
-        "x-beta": true
-      }
-    },
     "/insights/tables": {
       "get": {
         "description": "Lists the available tables that can be queried via the Insights query endpoint.",
@@ -7659,6 +7570,13 @@
           "description": {
             "type": "string"
           },
+          "secrets": {
+            "description": "secrets names the environment secrets that the app gets.  each one is set\nin the app's environment as a variable with the same name when an\ninstance starts.  the deploy fails when the environment has no secret\nwith a listed name.  omission gives the app no secrets.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "serve": {
             "$ref": "#/components/schemas/v2DeployServeConfig"
           },
@@ -9370,42 +9288,6 @@
               "$ref": "#/components/schemas/v2InsightsRow"
             },
             "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "v2QueryInsightsPromptData": {
-        "properties": {
-          "sql": {
-            "description": "The generated Insights SQL query",
-            "example": "SELECT function_id, COUNT(*) AS total, countIf(status = 'Failed') AS failures, failures / total AS failure_rate FROM function_runs WHERE started_at >= now() - INTERVAL 7 DAY GROUP BY function_id ORDER BY failure_rate DESC LIMIT 10",
-            "type": "string"
-          },
-          "summary": {
-            "description": "A natural language summary of the generated query, useful for explaining the query's intent to agents",
-            "example": "This query retrieves the top 10 functions with the highest failure rate over the past week, showing the total number of runs, number of failures, and calculated failure rate for each function.",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "v2QueryInsightsPromptRequest": {
-        "properties": {
-          "prompt": {
-            "description": "Natural language description of the query to generate",
-            "example": "Show me the top 10 functions by failure rate in the last 7 days",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "v2QueryInsightsPromptResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/v2QueryInsightsPromptData"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/v2ResponseMetadata"
           }
         },
         "type": "object"

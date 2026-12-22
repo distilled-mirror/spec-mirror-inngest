@@ -116,7 +116,6 @@ This endpoint is rate limited and cached for 5 seconds.
   - **Insights**
   - [List event type schemas](/v2/insights/ListInsightsEventSchemas): Returns a paginated list of event type schemas, where each schema describes the shape of a specific event's data as nested JSON.
   - [Query insights](/v2/insights/QueryInsights): Query Insights using the provided SQL query.
-  - [Generate insights query from prompt](/v2/insights/QueryInsightsPrompt): Translates a natural language prompt into an Insights SQL query.
   - [List insights tables](/v2/insights/ListInsightsTables): Lists the available tables that can be queried via the Insights query endpoint.
 
   - **Keys**
