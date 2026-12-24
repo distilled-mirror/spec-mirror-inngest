@@ -420,6 +420,12 @@
                           "id": "send-welcome-email",
                           "isArchived": false,
                           "isPaused": false,
+                          "metadata": {
+                            "card": {
+                              "description": "Greets new users"
+                            },
+                            "type": "agent"
+                          },
                           "name": "Send welcome email",
                           "slug": "send-welcome-email",
                           "triggers": [
@@ -2295,6 +2301,116 @@
         "x-beta": true
       }
     },
+    "/compute/logs": {
+      "get": {
+        "description": "Lists the lines that Inngest compute workloads in the environment printed, oldest first: hosted app instances (APP), image builds of apps (BUILD), the sync that runs a new build once to register its functions (DEPLOY), and sandboxes (SANDBOX). Lines printed together can share a timestamp, so keep the returned order. from is required, and one window covers at most 7 days; lines are kept for 30 days and appear a few seconds after they are printed. Pass page.cursor as cursor, with the same filters, to read the next page; a line that arrives after a page has passed its timestamp is not returned by later pages, so read windows that end a minute or more in the past for a complete listing. Lines have no log levels; stream is the only signal. The dev server returns 501.",
+        "operationId": "V2_ListComputeLogs",
+        "parameters": [
+          {
+            "description": "page.cursor from the previous response. Reuse the same filters.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of lines per page (min: 1, max: 1000). Zero uses the default.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": "200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Inclusive lower bound on the line timestamp. At most 7 days before until.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive upper bound on the line timestamp. Defaults to the current time. The effective window is returned in metadata.timeRange.",
+            "in": "query",
+            "name": "until",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only lines of these kinds, using response kind values: APP, BUILD, DEPLOY, or SANDBOX. Repeat to match any of them. Omit to read every kind.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Only lines from this stream, using response stream values: STDOUT or STDERR.",
+            "in": "query",
+            "name": "stream",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only lines from this workload, a UUID from instanceId.",
+            "in": "query",
+            "name": "instanceId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only lines from the workloads of this build: its builder (BUILD), its sync (DEPLOY), and the app instances that ran it (APP).",
+            "in": "query",
+            "name": "buildId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only lines that contain this text, ignoring case. Slow on wide windows.",
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/v2ListComputeLogsResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "List compute logs",
+        "tags": [
+          "Compute"
+        ],
+        "x-beta": true
+      }
+    },
     "/deploys": {
       "get": {
         "operationId": "V2_ListDeploys",
@@ -3664,6 +3780,137 @@
         "tags": [
           "Feedback"
         ]
+      }
+    },
+    "/functions": {
+      "get": {
+        "description": "Lists functions across every app in the environment, in ascending internal-ID order, so one call replaces listing apps and then each app's functions. Each function includes its app ID, paused and archived state, triggers, configuration and the free-form metadata the SDK sent at sync. Use metadataType to return only functions whose metadata.type matches, for example agent. Functions in archived apps are not returned. Set archived to true to list archived functions instead. Paginate with the cursor from the previous page and the same metadataType and archived.",
+        "operationId": "V2_ListFunctions",
+        "parameters": [
+          {
+            "description": "Pagination cursor from previous response. Reuse the same metadataType and archived on subsequent pages.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of functions to return per page (min: 1, max: 100)",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": "20",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only return functions whose metadata.type equals this value, for example agent. Up to 256 characters with no control characters.",
+            "in": "query",
+            "name": "metadataType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Whether to return archived functions instead of active functions",
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "default": "false",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "value": {
+                      "data": [
+                        {
+                          "app": {
+                            "id": "agents"
+                          },
+                          "configuration": {
+                            "retries": {
+                              "isDefault": true,
+                              "value": 3
+                            }
+                          },
+                          "id": "planner",
+                          "isArchived": false,
+                          "isPaused": false,
+                          "metadata": {
+                            "card": {
+                              "description": "Breaks a goal into steps"
+                            },
+                            "type": "agent"
+                          },
+                          "name": "Planner",
+                          "slug": "planner",
+                          "triggers": [
+                            {
+                              "type": "EVENT",
+                              "value": "agent/planner.requested"
+                            }
+                          ]
+                        },
+                        {
+                          "app": {
+                            "id": "billing"
+                          },
+                          "configuration": {
+                            "retries": {
+                              "isDefault": true,
+                              "value": 3
+                            }
+                          },
+                          "id": "send-invoice",
+                          "isArchived": false,
+                          "isPaused": true,
+                          "name": "Send invoice",
+                          "slug": "send-invoice",
+                          "triggers": [
+                            {
+                              "type": "EVENT",
+                              "value": "invoice.created"
+                            }
+                          ]
+                        }
+                      ],
+                      "metadata": {
+                        "fetchedAt": "2026-06-10T12:00:00Z"
+                      },
+                      "page": {
+                        "cursor": null,
+                        "hasMore": false,
+                        "limit": 20
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/v2ListFunctionsResponse"
+                }
+              }
+            },
+            "description": "A successful response."
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "List functions in an environment",
+        "tags": [
+          "Functions"
+        ],
+        "x-beta": true
       }
     },
     "/insights/events/schemas": {
@@ -7241,6 +7488,54 @@
         },
         "type": "object"
       },
+      "v2ComputeLogKind": {
+        "default": "UNSPECIFIED",
+        "description": " - COMPUTE_LOG_KIND_APP: A hosted app instance, serve or connect.\n - COMPUTE_LOG_KIND_BUILD: The image build of an app.\n - COMPUTE_LOG_KIND_DEPLOY: The sync that runs a new build once to register its functions.",
+        "enum": [
+          "UNSPECIFIED",
+          "APP",
+          "BUILD",
+          "DEPLOY",
+          "SANDBOX"
+        ],
+        "type": "string"
+      },
+      "v2ComputeLogLine": {
+        "properties": {
+          "body": {
+            "description": "body is the raw line, without its newline.",
+            "type": "string"
+          },
+          "instanceId": {
+            "description": "instance_id is the workload that printed the line.",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/v2ComputeLogKind"
+          },
+          "partial": {
+            "description": "partial is true when the line continues in the next line from the same\ninstance and stream: the node split a line longer than 16 KiB, and this\nis not its last piece, or flushed it without a newline.",
+            "type": "boolean"
+          },
+          "stream": {
+            "$ref": "#/components/schemas/v2ComputeLogStream"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "v2ComputeLogStream": {
+        "default": "UNSPECIFIED",
+        "enum": [
+          "UNSPECIFIED",
+          "STDOUT",
+          "STDERR"
+        ],
+        "type": "string"
+      },
       "v2CreateAccountData": {
         "properties": {
           "apiKey": {
@@ -8085,6 +8380,10 @@
           },
           "isPaused": {
             "type": "boolean"
+          },
+          "metadata": {
+            "description": "Free-form JSON the SDK attached to the function at sync. For example, agents set type to agent and put their card under card. Omitted when the function has no metadata.",
+            "type": "object"
           },
           "name": {
             "type": "string"
@@ -8940,6 +9239,23 @@
         },
         "type": "object"
       },
+      "v2ListComputeLogsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/v2ComputeLogLine"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/v2ResponseMetadata"
+          },
+          "page": {
+            "$ref": "#/components/schemas/v2Page"
+          }
+        },
+        "type": "object"
+      },
       "v2ListDeploysResponse": {
         "properties": {
           "data": {
@@ -8991,6 +9307,23 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/v2FunctionRun"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/v2ResponseMetadata"
+          },
+          "page": {
+            "$ref": "#/components/schemas/v2Page"
+          }
+        },
+        "type": "object"
+      },
+      "v2ListFunctionsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/v2Function"
             },
             "type": "array"
           },
@@ -10363,6 +10696,10 @@
     {
       "description": "Deploy apps to compute",
       "name": "Deploys"
+    },
+    {
+      "description": "Read the logs of compute builds, apps and sandboxes",
+      "name": "Compute"
     },
     {
       "description": "Inspect experiment variants and aggregates",
